@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>AgroPharma AI</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+
+<style>
+
+*{
+  margin:0;
+  padding:0;
+  box-sizing:border-box;
+}
+
+body{
+  font-family:Poppins;
+  background:linear-gradient(135deg,#020617,#0f172a);
+  color:white;
+  display:flex;
+  flex-direction:column;
+  height:100vh;
+}
+
+
+header{
+  text-align:center;
+  padding:15px;
+  background:#020617;
+  border-bottom:1px solid #1e293b;
+}
+
+header h2{
+  color:cyan;
+}
+
+#features{
+  display:flex;
+  justify-content:center;
+  gap:20px;
+  padding:15px;
+  flex-wrap:wrap;
+}
+
+.feature-box{
+  background:#0f172a;
+  padding:20px;
+  border-radius:15px;
+  width:240px;
+  text-align:center;
+  transition:0.3s;
+  border:1px solid #1e293b;
+}
+
+.feature-box:hover{
+  transform:translateY(-5px);
+  box-shadow:0 10px 20px rgba(0,255,255,0.15);
+}
+
+.feature-box h3{
+  margin-bottom:10px;
+  color:cyan;
+}
+
+.feature-box button{
+  width:100%;
+  margin:6px 0;
+  padding:10px;
+  border:none;
+  border-radius:10px;
+  background:cyan;
+  cursor:pointer;
+  font-weight:500;
+}
+
+#chatbox{
+  flex:1;
+  padding:15px;
+  overflow-y:auto;
+}
+
+.message{
+  margin:10px 0;
+  padding:12px;
+  border-radius:12px;
+  max-width:70%;
+}
+
+.user{
+  background:cyan;
+  color:black;
+  margin-left:auto;
+}
+
+.bot{
+  background:#1e293b;
+}
+
+#inputArea{
+  display:flex;
+  padding:10px;
+  background:#020617;
+  border-top:1px solid #1e293b;
+}
+
+input{
+  flex:1;
+  padding:10px;
+  border:none;
+  border-radius:10px;
+  outline:none;
+}
+
+button{
+  margin-left:8px;
+  padding:10px;
+  border:none;
+  border-radius:10px;
+  cursor:pointer;
+  background:cyan;
+}
+
+select{
+  margin-left:8px;
+  border-radius:8px;
+}
+
+</style>
+</head>
+
+<body>
+
+<header>
+  <h2>AgroPharma AI</h2>
+  <small>Smart Assistant for Farmers & Innovation</small>
+</header>
+
+<section id="features">
+
+  <div class="feature-box">
+    <h3>AI Assistant</h3>
+    <button onclick="setMode('general')">General Chat</button>
+    <button onclick="setMode('smart')">Smart AI</button>
+  </div>
+
+  <div class="feature-box">
+    <h3>Agro Support</h3>
+    <button onclick="setMode('crop')">Crop Guidance</button>
+    <button onclick="setMode('medicine')">Medicinal Value</button>
+  </div>
+
+</section>
+
+<div id="chatbox"></div>
+
+<div id="inputArea">
+  <input type="text" id="userInput" placeholder="Type your question..."/>
+  
+  <button onclick="sendMessage()">Send</button>
+  <button onclick="startVoice()">🎤</button>
+
+  <select id="lang">
+    <option value="en">EN</option>
+    <option value="te">TE</option>
+    <option value="hi">HI</option>
+  </select>
+</div>
+
+<script>
+
+const chatbox = document.getElementById("chatbox");
+let currentMode = "general";
+
+function addMessage(text, type){
+  const msg = document.createElement("div");
+  msg.className = "message " + type;
+  msg.innerText = text;
+  chatbox.appendChild(msg);
+  chatbox.scrollTop = chatbox.scrollHeight;
+}
+
+function setMode(mode){
+  currentMode = mode;
+  addMessage("Switched to " + mode + " mode", "bot");
+}
+
+function sendMessage(){
+  const input = document.getElementById("userInput");
+  const text = input.value.trim();
+  if(!text) return;
+
+  addMessage(text,"user");
+  input.value="";
+
+  setTimeout(()=>{
+    const response = smartAI(text);
+    addMessage(response,"bot");
+    speak(response);
+  },400);
+}
+
+function smartAI(text){
+  const lang = document.getElementById("lang").value;
+  text = text.toLowerCase();
+
+  if(currentMode==="general"){
+    if(text.includes("hello")) return "Hello! What can I do for you?";
+    if(text.includes("name")) return "This is AgroPharma AI.";
+    return "Ask me anything — I’ll try to help.";
+  }
+
+  if(currentMode==="smart"){
+    return "Processing... (This mode can be connected to real AI API)";
+  }
+
+  if(currentMode==="crop"){
+    if(lang==="te") return "ఈ పంటకు మంచి నీరు మరియు ఎరువు అవసరం.";
+    if(lang==="hi") return "फसल के लिए पानी और उर्वरक जरूरी है।";
+    return "Ensure proper irrigation and balanced fertilizers for better yield.";
+  }
+
+  if(currentMode==="medicine"){
+    if(text.includes("plant")){
+      return "This plant may contain compounds useful in pharmaceutical production.";
+    }
+    return "Many crops have hidden medicinal properties useful in pharma.";
+  }
+
+  return "Select a mode to continue.";
+}
+
+function startVoice(){
+  const recognition = new (window.SpeechRecognition || window.webkitSpeechRecognition)();
+  recognition.lang = document.getElementById("lang").value;
+  recognition.start();
+
+  recognition.onresult = function(e){
+    document.getElementById("userInput").value = e.results[0][0].transcript;
+    sendMessage();
+  }
+}
+
+function speak(text){
+  const speech = new SpeechSynthesisUtterance(text);
+  speech.lang = document.getElementById("lang").value;
+  window.speechSynthesis.speak(speech);
+}
+
+</script>
+
+</body>
+</html>
